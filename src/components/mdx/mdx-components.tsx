@@ -1,3 +1,5 @@
+import type { StaticImageData } from "next/image";
+
 import { cn } from "~/lib/cva";
 
 import { Link } from "../ui/link";
@@ -79,15 +81,19 @@ export const mdxComponents = {
     alt,
     width,
     height,
+    src,
     ...props
-  }: React.ComponentProps<"img">) => (
+  }: Omit<React.ComponentProps<"img">, "src"> & {
+    src?: string | StaticImageData;
+  }) => (
     // oxlint-disable-next-line next/no-img-element -- MDX supplies native image properties, including remote sources.
     <img
       {...props}
       alt={alt}
       className={cn("rounded-md border", className)}
-      height={height}
-      width={width}
+      height={height ?? (typeof src === "object" ? src.height : undefined)}
+      src={typeof src === "object" ? src.src : src}
+      width={width ?? (typeof src === "object" ? src.width : undefined)}
     />
   ),
   hr: ({ ...props }) => <hr className="my-4 md:my-8" {...props} />,
