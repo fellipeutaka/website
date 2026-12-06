@@ -1,0 +1,20 @@
+# Cores da variante escura do Subaru: github.com/fellipeutaka/subaru
+background = #0a0a0a
+foreground = #ededed
+selection-background = #333333
+palette = 0=#000000
+palette = 1=#f75f8f
+palette = 2=#62c073
+palette = 3=#ff9907
+palette = 4=#52a8ff
+palette = 5=#c472fb
+palette = 6=#1da9b0
+palette = 7=#a1a1a1
+palette = 8=#676767
+palette = 9=#f75f8f
+palette = 10=#62c073
+palette = 11=#ff9907
+palette = 12=#52a8ff
+palette = 13=#c472fb
+palette = 14=#1da9b0
+palette = 15=#ededed
