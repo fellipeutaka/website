@@ -11,7 +11,7 @@ interface PostContentProps {
 export function PostContent({ toc, children }: PostContentProps) {
   return (
     <div className="mt-8 flex flex-col justify-between gap-16 lg:flex-row">
-      <article className="w-full">{children}</article>
+      <article className="w-full min-w-0">{children}</article>
 
       <aside className="lg:min-w-72">
         <div className="sticky top-24">
