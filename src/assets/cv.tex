@@ -17,7 +17,7 @@
 \usepackage{etoolbox} % for conditional statements
 \usepackage{amsmath} % for math
 \usepackage[
-	pdftitle={Fellipe Utaka's CV},
+	pdftitle={Fellipe Utaka | Engenheiro de IA | Engenharia de Software Full-Stack},
 	pdfauthor={Fellipe Utaka},
 	pdfcreator={Fellipe Utaka},
 	colorlinks=true,
@@ -53,7 +53,7 @@
 \setlength{\columnsep}{0.15cm} % set column seperation
 \pagenumbering{gobble} % no page numbering
 
-\titleformat{\section}{\needspace{4\baselineskip}\bfseries\large}{}{0pt}{}[
+\titleformat{\section}{\needspace{3\baselineskip}\bfseries\large}{}{0pt}{}[
 \vspace{1pt}
 \titlerule]
 
@@ -61,12 +61,12 @@
 % left space:
 -1pt }{
 % top space:
-0.3 cm }{
+0.20 cm }{
 % bottom space:
-0.2 cm } % section title spacing
+0.12 cm } % section title spacing
 
 \renewcommand{\labelitemi}{$\vcenter{\hbox{\small$\bullet$}}$} % custom bullet points
-\newenvironment{highlights}{ \begin{itemize}[ topsep=0.10 cm, parsep=0.10 cm, partopsep=0pt,
+\newenvironment{highlights}{ \begin{itemize}[ topsep=0.06 cm, parsep=0.04 cm, partopsep=0pt,
 itemsep=0pt, leftmargin=0 cm + 10pt ] }{ \end{itemize} } % new environment for highlights
 
 \newenvironment{highlightsforbulletentries}{ \begin{itemize}[ topsep=0.10 cm,
@@ -110,6 +110,9 @@ parsep=0.10 cm, partopsep=0pt, itemsep=0pt, leftmargin=10pt ] }{ \end{itemize} }
 
 		\vspace{5 pt}
 
+		\normalsize\textbf{Engenheiro de IA \textbar{} Engenharia de Software Full-Stack}
+
+		\vspace{3 pt}
 		\normalsize
 		\mbox{\hrefWithoutArrow{mailto:fellipeutaka@gmail.com}{fellipeutaka@gmail.com}}%
 		\kern 5.0 pt%
@@ -126,171 +129,74 @@ parsep=0.10 cm, partopsep=0pt, itemsep=0pt, leftmargin=10pt ] }{ \end{itemize} }
 		\mbox{\hrefWithoutArrow{https://github.com/fellipeutaka}{github.com/fellipeutaka}}%
 	\end{header}
 
-	\section{Habilidades}
+	\section{Resumo profissional}
 
-	Java, Go, JavaScript (ES2015+), TypeScript, HTML,
-	Sass, SQL, GraphQL, React, Next.js, Gatsby, Astro,
-	Node.js, Tailwind CSS, Styled Components, Framer
-	Motion, Electron, Jest, Vitest, Cypress, Playwright,
-	Spring Boot, Express, Fastify, Nest.js, React Native,
-	Expo, Git, GitHub, Figma, Netlify, Vercel, Heroku,
-	Storybook, Docker, Backstage, MCP, Webpack, Babel, esbuild, swc,
-	AWS, Terraform, LiveKit, Prisma, PostgreSQL, Redis, BullMQ,
-	Jira, Trello, Monday, Notion, Slack, Discord
+	Engenheiro de software full-stack com foco em IA aplicada a ferramentas de desenvolvimento.
+	Criei um servidor Model Context Protocol (MCP) em Go para integrar assistentes de IA ao catálogo e à documentação da HP.
 
-	\section{Experiência}
+	\section{Automações e fluxos com agentes de IA}
 
-	\begin{twocolentry}
-		{ Fev 2026 - Atual } \textbf{Engenheiro Full-Stack}, Grupo Permaneo
-	\end{twocolentry}
+	\begin{highlights}
+		\item Criei um assistente pessoal com OpenBot que registra check-ins diários, atividades e planos para acompanhar metas financeiras e de saúde.
+		\item Automatizei rotinas financeiras com OpenBot e Discord, com alertas para vencimentos de DAS e DARF e para o prazo de ajuste do pró-labore, além de operações na Contabilizei por mensagens no Discord.
+		\item Criei um fluxo de conteúdo com OpenBot para produtos digitais, com meta de três posts por semana. A equipe aprova a pauta e revisa o texto, as imagens e os vídeos gerados antes de autorizar o agendamento.
+		\item Orquestro agentes de desenvolvimento no T3 Code (Agentic Development Environment, ADE), com agent hooks para acionar etapas, skills reutilizáveis e integrações MCP com ferramentas e fontes de dados.
+	\end{highlights}
 
-	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item Desenvolvo o SubidoPRO, plataforma gamificada de mentoria em tráfego pago, nas interfaces de alunos e administradores e nos serviços backend com TypeScript, React, Next.js, NestJS e PostgreSQL
-			\item Implemento agendamento de consultorias ao vivo, salas de vídeo, gravações e replays com LiveKit
-			\item Implemento infraestrutura própria de LiveKit na AWS com Terraform, EC2 Auto Scaling, ElastiCache e S3, orquestrando gravações com Step Functions e Lambda
-			\item Melhoro a confiabilidade com webhooks persistentes, processamento idempotente de tarefas em segundo plano, testes automatizados e resolução de problemas em produção
-		\end{highlights}
-	\end{onecolentry}
+	\section{Competências técnicas}
 
-	\vspace{0.2 cm}
+	\textbf{Backend e dados} Go, TypeScript, Node.js, NestJS, Java, Spring Boot, APIs REST, PostgreSQL, Redis, BullMQ
 
-	\begin{twocolentry}
-		{ Ago 2025 - Fev 2026 } \textbf{Engenheiro Full-Stack}, HP via Wipro Consultancy
-	\end{twocolentry}
+	\textbf{Infraestrutura e qualidade} AWS, Terraform, Docker, Kubernetes, GitHub Actions, Vitest, Playwright
+
+	\textbf{Produto e plataforma} React, Next.js, Backstage, LiveKit
+
+	\section{Experiência profissional}
+
+	\textbf{Engenheiro Full-Stack}, Grupo Permaneo \textbar{} \mbox{Fev 2026 -- Atual}\par
+	\begin{highlights}
+		\item Desenvolvo o SubidoPRO, plataforma gamificada de mentoria em tráfego pago, com TypeScript, React, Next.js, NestJS e PostgreSQL. Implemento agendamento de consultorias ao vivo, salas de vídeo, gravações e replays com LiveKit.
+		\item Implanto LiveKit em infraestrutura própria na AWS com Terraform, EC2 Auto Scaling, ElastiCache e S3. Orquestro gravações com Step Functions e Lambda.
+		\item Reforço a confiabilidade em produção com webhooks persistentes, jobs idempotentes e testes automatizados.
+	\end{highlights}
 
 	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item Desenvolvi plataformas de desenvolvedor em escala empresarial e serviços backend integrados com IA para a Plataforma Interna da HP (HPIP)
-			\item Projetei e implementei um catálogo de serviços e portal de desenvolvedor baseado em Backstage com plugins backend customizados, APIs REST, modelagem hierárquica de entidades e processamento de webhooks do GitHub em tempo real
-			\item Aumentei a cobertura de testes automatizados de 47\% para 86\%, melhorando a confiabilidade do código, manutenibilidade e confiança em refatorações em larga escala
-			\item Desenvolvi um servidor MCP baseado em Go permitindo acesso seguro de IA a catálogos e documentação internos, integrando OAuth 2.1 (PKCE), validação JWT, sessões Redis e deployments Kubernetes
-			\item Trabalhei com Node.js, TypeScript, Go, React, PostgreSQL, Docker e infraestrutura cloud-native, colaborando com equipes globais
-		\end{highlights}
-	\end{onecolentry}
-
-	\vspace{0.2 cm}
-
-	\begin{twocolentry}
-		{ Set 2024 - Ago 2025 } \textbf{Desenvolvedor Front-End}, Blue Company
-	\end{twocolentry}
+	\textbf{Engenheiro Full-Stack}, HP via Wipro Consultancy \textbar{} \mbox{Ago 2025 -- Fev 2026}\par
+	\begin{highlights}
+		\item Desenvolvi e implantei em Kubernetes um servidor MCP em Go para integrar assistentes de IA a catálogos e documentação internos, com OAuth 2.1 (PKCE), validação de JWT e sessões em Redis.
+		\item Implementei um catálogo de serviços e portal de desenvolvimento em Backstage com plugins de backend, APIs REST e processamento de webhooks do GitHub em tempo real.
+		\item Aumentei a cobertura de testes automatizados de 47\% para 86\%.
+	\end{highlights}
 
 	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item Desenvolvi e mantive aplicações web escaláveis para uma startup de tecnologia em saúde, utilizando React, TypeScript, Next.js e Astro, melhorando a satisfação do usuário em 20\%
-			\item Colaborei com gerentes de produto e designers para criar interfaces amigáveis, utilizando Material UI, TailwindCSS e Radix UI
-			\item Implementei designs responsivos e componentes acessíveis com React Aria e react-hook-form, garantindo conformidade com os padrões WCAG
-			\item Escrevi código limpo e de fácil manutenção e conduzi revisões de código, introduzindo Zod para validação robusta de entrada e melhorando a qualidade do código em 15\%
-		\end{highlights}
-	\end{onecolentry}
-
-	\vspace{0.2 cm}
-
-	\begin{twocolentry}
-		{ Jun 2024 - Set 2024 } \textbf{Desenvolvedor Full-Stack Freelancer}, Divina Terra Atibaia
-	\end{twocolentry}
+	\textbf{Desenvolvedor Front-End}, Blue Company \textbar{} \mbox{Set 2024 -- Ago 2025}\par
+	Desenvolvi aplicações web para uma startup de saúde com Next.js e componentes acessíveis com React Aria (WCAG).
 
 	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item Construí e implantei um painel administrativo com React, TypeScript, TailwindCSS, Next.js e React Aria, reduzindo a sobrecarga operacional em 15\%
-			\item Desenvolvi o back-end usando Java, Spring Boot, Postgres, Docker, pipelines de CI/CD e GitHub Actions, melhorando a eficiência da implantação
-			\item Entreguei uma landing page responsiva usando Astro e TailwindCSS, aumentando o engajamento de usuários mobile em 10\%
-		\end{highlights}
-	\end{onecolentry}
-
-	\vspace{0.2 cm}
-
-	\begin{twocolentry}
-		{ Jan 2024 - Jun 2024 } \textbf{Desenvolvedor Full-Stack Freelancer}, NextBase
-	\end{twocolentry}
+	\textbf{Desenvolvedor Full-Stack Freelancer}, Divina Terra Atibaia \textbar{} \mbox{Jun 2024 -- Set 2024}\par
+	Entreguei um painel administrativo com Java, Spring Boot e CI/CD, reduzindo a carga operacional em 15\%.
 
 	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item Projetei um boilerplate SaaS modular usando React, TypeScript, TailwindCSS, Next.js, shadcn/ui, Supabase e MDX, acelerando os ciclos de desenvolvimento em 30\%
-			\item Criei uma arquitetura escalável e reutilizável para agilizar o desenvolvimento futuro de produtos SaaS, aumentando a produtividade da equipe
-		\end{highlights}
-	\end{onecolentry}
-
-	\vspace{0.2 cm}
-
-	\needspace{10\baselineskip}
-	\begin{twocolentry}
-		{ Abr 2023 - Out 2023 } \textbf{Desenvolvedor Full-Stack}, Anjun Express
-	\end{twocolentry}
+	\textbf{Desenvolvedor Full-Stack Freelancer}, NextBase \textbar{} \mbox{Jan 2024 -- Jun 2024}\par
+	Criei uma base modular para SaaS com Next.js e Supabase, acelerando o desenvolvimento em 30\%.
 
 	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item Liderei o desenvolvimento e manutenção de sistemas internos para aprimorar operações de transporte e logística, seguindo as melhores práticas
-			\item Otimizei recursos críticos, resultando em um aumento de 20\% na velocidade de carregamento das páginas
-			\item Estabeleci um Design System abrangente com componentes reutilizáveis e acessíveis, publicado no NPM para adoção mais ampla
-			\item Colaborei em inglês com equipes internacionais para integrar soluções de front e back-end de forma contínua
-		\end{highlights}
-	\end{onecolentry}
+	\textbf{Desenvolvedor Full-Stack}, Anjun Express \textbar{} \mbox{Abr 2023 -- Out 2023}\par
+	Liderei o desenvolvimento de sistemas internos de logística e melhorei a velocidade de carregamento das páginas em 20\%.
 
-	\section{Educação}
+	\section{Formação}
 
-	\begin{twocolentry}
-		{ Fev 2025 - Presente } \textbf{Fatec Atibaia}, Tecnólogo em Desenvolvimento de Software Multiplataforma
-	\end{twocolentry}
-
-	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item \textbf{Disciplinas:} Estrutura de Dados e Algoritmos, Programação de Sistemas,
-			Programação Orientada a Objetos, Programação Funcional
-		\end{highlights}
-	\end{onecolentry}
-
-	\begin{twocolentry}
-		{ Jan 2020 - Dez 2022 } \textbf{ETEC Professor Carmine Biagio Tundisi}, Técnico em
-		Desenvolvimento de Sistemas
-	\end{twocolentry}
-
-	\vspace{0.10 cm}
-	\begin{onecolentry}
-		\begin{highlights}
-			\item \textbf{Disciplinas:} Estrutura de Dados e Algoritmos, Programação de Sistemas,
-			Programação Orientada a Objetos, Programação Funcional
-		\end{highlights}
-	\end{onecolentry}
+	\textbf{Fatec Atibaia}, Tecnologia em Desenvolvimento de Software Multiplataforma \textbar{} \mbox{Fev 2025 -- Atual}\par
+	\textbf{ETEC Professor Carmine Biagio Tundisi}, Técnico em Desenvolvimento de Sistemas \textbar{} \mbox{Jan 2020 -- Dez 2022}\par
 
 	\section{Projetos}
 
-	\begin{twocolentry}
-		{\href{https://git.new/kanpeki}{git.new/kanpeki}} \textbf{Kanpeki}
-	\end{twocolentry}
+	\href{https://git.new/kanpeki}{\textbf{Kanpeki}} Biblioteca de componentes React acessíveis com React Aria e Radix UI.
 
-	\vspace{0.10cm}
-	Uma coleção de componentes prontos para serem copiados e colados, inspirados no shadcn/ui, mas aprimorados utilizando
-	React Aria da Adobe e Radix UI. Altamente personalizável, com belas
-	animações e componentes acessíveis projetados para integrar perfeitamente em
-	projetos React modernos.
-
-	\vspace{0.2cm}
-
-	\begin{twocolentry}
-		{\href{https://git.new/satoru}{git.new/satoru}} \textbf{Satoru}
-	\end{twocolentry}
-
-	\vspace{0.10cm}
-	Uma aplicação desktop construída com Rust, Tauri, React 19, TailwindCSS, shadcn/ui,
-	e Tanstack Query. Permite que os usuários gerenciem servidores Minecraft, monitorem logs do servidor,
-	acompanhem o uso de RAM e acessem várias outras funcionalidades de gerenciamento.
+	\href{https://git.new/satoru}{\textbf{Satoru}} Aplicativo desktop em Rust, Tauri e React para gerenciar e monitorar servidores Minecraft.
 
 	\section{Idiomas}
 
-	\begin{onecolentry}
-		\begin{highlights}
-			\item Inglês (C1)
-			\item Português (Nativo)
-			\item Espanhol (B2)
-		\end{highlights}
-	\end{onecolentry}
+	Português (nativo), inglês (C1), espanhol (B2)
 
 \end{document}
