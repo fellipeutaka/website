@@ -1,0 +1,254 @@
+---
+title: "The apps and CLI tools I use on my Mac"
+description: "How I set up my Mac with Homebrew, from Colima and Docker to Zed and Ghostty. Includes individual install commands and examples from this site."
+date: 2026-12-28
+cover: cover.webp
+---
+
+My first draft of this post would have left me with a Mac that could play music but couldn't build my résumé.
+
+I started with `brew list --cask`, which gave me Spotify, Zed, Ghostty, and a bunch of other apps. The tools I use _inside_ Ghostty were missing. Running `brew leaves` filled in that part of the picture. It filters out dependencies like the libraries FFmpeg needs, which makes it easier to spot the tools I actually run.
+
+In [my terminal setup](/blog/macos-terminal-setup), I wrote about Fish, Starship, and getting the little file icons in `ls` just right. Here's what I install next. You'll need [Homebrew](https://brew.sh/) to follow along. Each tool has its own install command, and I've put [both lists at the end](#install-everything) for the next time I set up a Mac.
+
+## Command-line tools
+
+### Colima and Docker
+
+The PDFs on this site start out as LaTeX files. All the packages I need to turn them into a résumé live in a [Dockerfile](https://github.com/fellipeutaka/website/blob/main/Dockerfile). That saves me from having to remember which TeX packages I installed on my last Mac.
+
+[Colima](https://colima.run/) runs a Linux VM with the Docker engine. The `docker` formula gives me the client, [Buildx](https://docs.docker.com/reference/cli/docker/buildx/) builds images, and [Compose](https://docs.docker.com/compose/) runs the services defined in a project.
+
+```sh
+brew install colima docker docker-buildx docker-compose
+```
+
+On a fresh install, check that Docker can find both plugins.
+
+```sh
+docker buildx version
+docker compose version
+```
+
+If either command is missing, run `brew --prefix` to find your Homebrew directory. On my Mac it's `/opt/homebrew`, so this is the setting I need in `~/.docker/config.json`.
+
+```json
+{
+  "cliPluginsExtraDirs": ["/opt/homebrew/lib/docker/cli-plugins"]
+}
+```
+
+If the file already exists, merge that path into the array and keep your other settings. Substitute your own Homebrew prefix if it differs, then try the version commands again.
+
+```sh
+colima start
+docker info
+```
+
+Once the engine is running, I can run `docker compose up --build` from this site's repository. The [Compose file](https://github.com/fellipeutaka/website/blob/main/compose.yaml) mounts the project into the container, so the finished PDFs show up right in `public/documents`.
+
+### HTTPie
+
+[HTTPie](https://httpie.io/cli) is what I reach for when I'm working on an API and want to try a request before wiring up the form.
+
+```sh
+brew install httpie
+```
+
+Here's a request you can try without even starting a server.
+
+```sh
+http --offline POST :3000/api/notes title='Mac setup' published:=false
+```
+
+The tiny detail I like here is the colon. `published=false` sends the string `"false"`. With `published:=false`, the JSON body contains an actual boolean. The `--offline` flag prints the request so you can see the difference without sending it.
+
+### cloudflared
+
+Testing the other direction gets a little trickier. I can send a request to localhost, but how does a webhook from another service get back to my Mac? For a quick test, I use a [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+
+```sh
+brew install cloudflared
+```
+
+With a test server listening on port 3000, I can run the following in a second terminal.
+
+```sh
+cloudflared tunnel --url http://localhost:3000
+```
+
+It prints a temporary HTTPS URL ending in `trycloudflare.com`. I append the webhook path and use that URL in the provider's test dashboard. The **whole server on that port is public** while the tunnel is running, so I use a dedicated test server, verify webhook signatures, and stop the tunnel with `Ctrl + C` when I'm done.
+
+### AWS CLI
+
+Before running a command against AWS, I like to answer one question first. Which account am I about to touch?
+
+```sh
+brew install awscli
+```
+
+With the [AWS CLI](https://aws.amazon.com/cli/) installed and credentials configured, this prints the account ID and the identity behind the current session.
+
+```sh
+aws sts get-caller-identity --query '[Account, Arn]' --output table
+```
+
+If you use named profiles, add `--profile work` with your profile name. For an organization using IAM Identity Center, [AWS's SSO guide](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html) walks through setting up that profile.
+
+### CLIProxyAPI
+
+[CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) lets me point a tool that speaks the OpenAI API at a local server. That gives me one place to configure the providers I want to try while keeping the same client code.
+
+```sh
+brew install cliproxyapi
+```
+
+Homebrew puts the configuration in `etc/cliproxyapi.conf` under the directory printed by `brew --prefix`. In the v8 template, I set `host` under `server` to `"127.0.0.1"` to keep the proxy local, then replace the sample keys under `access.api-keys` with a new API key for my client. After [configuring a provider](https://help.router-for.me/), I can validate the file and start the proxy in the foreground.
+
+```sh
+cliproxyapi -check-config && cliproxyapi
+```
+
+### FFmpeg
+
+When I record a bug with [Cap](#cap), the useful part might be five seconds in the middle of a much longer recording. [FFmpeg](https://ffmpeg.org/) lets me cut that part out and drop the audio in one pass.
+
+```sh
+brew install ffmpeg
+```
+
+```sh
+ffmpeg -ss 00:00:12 -i recording.mp4 -t 5 -an -c:v libx264 -pix_fmt yuv420p bug.mp4
+```
+
+That takes five seconds starting at the 12-second mark. The original stays intact, and `bug.mp4` is ready to attach to the issue.
+
+### Mole
+
+When disk space starts getting tight, I want to know how much of it is sitting in old projects. [Mole](https://mole.fit/) includes a disk usage explorer and a command specifically for project artifacts.
+
+```sh
+brew install mole
+```
+
+I can browse directories with `mo analyze` or preview what Mole would remove from old projects.
+
+```sh
+mo purge --dry-run
+```
+
+The preview leaves the files alone. It's worth checking the paths, especially if you have several checkouts of the same project.
+
+## Mac apps
+
+### Tinycast Beta
+
+[Tinycast](https://tinycast.dev/) is my app launcher. The nice thing about a launcher is that I can put ten app icons on the cover of this post and still have no idea where any of them are in my Dock. I type a few letters and hit Return.
+
+I'm running the beta. The Homebrew cask requires Apple silicon and macOS 26 or later. For the stable release, use `tinycast` in place of `tinycast@beta`.
+
+```sh
+brew install --cask tinycast@beta
+```
+
+### Zed
+
+[Zed](https://zed.dev/) is my code editor. If I'm already in a project directory in Ghostty, `zed .` opens that folder as a project.
+
+```sh
+brew install --cask zed
+```
+
+I use **Vercel Dark** from [Vercel Theme](https://zed.dev/extensions/vercel-theme) and [Symbols](https://zed.dev/extensions/symbols) for file icons. You can find both in Zed's Extensions panel. I also use GeistMono Nerd Font for both the code and the UI.
+
+```sh
+brew install --cask font-geist-mono-nerd-font
+```
+
+### Ghostty
+
+[Ghostty](https://ghostty.org/) gets a spot here because it's the other window I want open next to Zed. I can leave the dev server running there while I close one project in the editor and open another.
+
+```sh
+brew install --cask ghostty
+```
+
+That gives you the terminal window. For the prompt, autocomplete, and Subaru colors, pick up the [terminal guide](/blog/macos-terminal-setup#install-the-tools) from there.
+
+### T3 Code Nightly
+
+I use [T3 Code](https://t3.codes/) to work with coding agents. For this post, I asked Codex in Portuguese to look at my Homebrew installs and help me write a follow-up to the terminal guide. With the site open in T3 Code, Codex could also run `docker compose config --services` and check the name of the service that builds my résumé.
+
+I'm on the nightly build. If you'd prefer the stable release, the cask is `t3-code`.
+
+```sh
+brew install --cask t3-code@nightly
+```
+
+### TablePro
+
+[TablePro](https://tablepro.app/) is my database client. Say I change a setting in an app, refresh the page, and the old value comes back. The first thing I want to know is whether the new value ever made it into the database. I can filter the table by ID, hit Save again in the app, and refresh the row in TablePro to check.
+
+```sh
+brew install --cask tablepro
+```
+
+### Obsidian
+
+What I like about [Obsidian](https://obsidian.md/) is that a vault is a folder of Markdown files. I can open the whole thing in Zed or search it with the same tools I use for code.
+
+For example, say I remember writing something about a broken Fish completion but can't remember what I called the note. With ripgrep from the terminal setup, I can run `rg -i 'completion' -g '*.md'` from the vault directory.
+
+```sh
+brew install --cask obsidian
+```
+
+### Wispr Flow
+
+[Wispr Flow](https://wisprflow.ai/) lets me dictate into the text field I'm already using. It's handy for the part of a bug report where I have to explain what I clicked, in what order, and what I expected to happen. The stack trace can come straight from the clipboard.
+
+```sh
+brew install --cask wispr-flow
+```
+
+### Cap
+
+Sometimes the easiest way to explain a bug is to resize a window. Right after I published the terminal guide, I had to [fix a layout issue on this blog](https://github.com/fellipeutaka/website/commit/8109450d9ace71100064163c060a967f3499158c). A long shell command could push the table of contents right off the screen.
+
+That's the kind of thing I'd record with [Cap](https://cap.so/). Drag the edge of the browser back and forth once and you can see exactly when the layout breaks.
+
+```sh
+brew install --cask cap
+```
+
+### WhatsApp
+
+[WhatsApp](https://www.whatsapp.com/) is where the Mac's clipboard comes in handy again. If I need to send someone a screenshot, I can press `Control + Shift + Cmd + 4`, select part of the screen, and paste it straight into the conversation. No screenshot file to clean up afterward.
+
+```sh
+brew install --cask whatsapp
+```
+
+### Spotify
+
+[Spotify](https://www.spotify.com/) goes first on a fresh Mac. If I'm going to sit through a Docker build that downloads half of TeX Live, I'd at least like some music.
+
+```sh
+brew install --cask spotify
+```
+
+## Install everything
+
+Here are the two lists I wanted when I started writing this post. The first installs the command-line tools. You'll still need to [set up the Docker plugins and start Colima](#colima-and-docker) and configure any accounts you use.
+
+```sh
+brew install colima docker docker-buildx docker-compose httpie \
+  cloudflared awscli cliproxyapi ffmpeg mole
+```
+
+The second installs the ten Mac apps, including **Tinycast Beta** and **T3 Code Nightly**. Tinycast requires Apple silicon and macOS 26 or later. I left the [optional font](#zed) out so you can keep your own.
+
+```sh
+brew install --cask spotify tinycast@beta zed ghostty t3-code@nightly \
+  tablepro obsidian wispr-flow cap whatsapp
+```
