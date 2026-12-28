@@ -1,12 +1,10 @@
 import { notFound } from "next/navigation";
 
 import { createOpenGraphImage } from "~/components/open-graph-image";
-import { postsSource } from "~/lib/source";
-
-export const dynamic = "force-static";
+import { generatePostParams, getPublishedPost } from "~/lib/source";
 
 export function generateStaticParams() {
-  return postsSource.generateParams();
+  return generatePostParams();
 }
 
 export async function GET(
@@ -14,7 +12,7 @@ export async function GET(
   { params }: RouteContext<"/og/[...slug]">
 ) {
   const { slug } = await params;
-  const post = postsSource.getPage(slug);
+  const post = await getPublishedPost(slug);
 
   if (!post) {
     notFound();

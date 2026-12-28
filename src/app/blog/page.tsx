@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { mapSourceData, postsSource } from "~/lib/source";
+import { getPublishedPosts } from "~/lib/source";
 
 import {
   PostCardList,
@@ -14,11 +14,8 @@ export const metadata: Metadata = {
     "A collection of blog posts about software development, web development, and other topics.",
 };
 
-export default function Page() {
-  const posts = postsSource.getPages().map((post) => ({
-    ...post,
-    data: mapSourceData(post.data),
-  }));
+export default async function Page() {
+  const posts = await getPublishedPosts();
 
   return (
     <main className="container my-20">

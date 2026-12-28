@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { siteConfig } from "~/config/site";
-import { formatDate } from "~/utils/date";
+import { formatPostDate } from "~/utils/date";
 import type { Image } from "~/utils/zod-image";
 
 import { BlurImage } from "../ui/blur-image";
@@ -11,7 +11,7 @@ import { ImageZoom } from "../ui/image-zoom";
 
 interface PostHeaderProps {
   cover: Image;
-  date: Date;
+  date: string;
   title: string;
 }
 
@@ -39,13 +39,7 @@ export function PostHeader({ title, date, cover }: PostHeaderProps) {
           </div>
           <div className="space-y-1 md:mx-auto">
             <p className="text-muted-fg">Published on</p>
-            <time dateTime={date.toISOString()}>
-              {formatDate(date, {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </time>
+            <time dateTime={date}>{formatPostDate(date)}</time>
           </div>
         </div>
       </div>

@@ -16,6 +16,7 @@ export const posts = defineDocs({
       z.object({
         title: z.string().max(99),
         description: z.string().max(256).optional(),
+        date: z.iso.date(),
         cover: z.string().transform(
           zodImage({
             path,
