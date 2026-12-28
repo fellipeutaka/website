@@ -7,17 +7,17 @@ import { PostContent } from "~/components/mdx/post-content";
 import { PostFooter } from "~/components/mdx/post-footer";
 import { PostHeader } from "~/components/mdx/post-header";
 import { siteConfig } from "~/config/site";
-import { postsSource } from "~/lib/source";
+import { generatePostParams, getPublishedPost } from "~/lib/source";
 
 export function generateStaticParams() {
-  return postsSource.generateParams();
+  return generatePostParams();
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/blog/[...slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = postsSource.getPage(slug);
+  const post = await getPublishedPost(slug);
 
   if (!post) {
     notFound();
@@ -52,26 +52,28 @@ export async function generateMetadata({
 
 export default async function Page({ params }: PageProps<"/blog/[...slug]">) {
   const { slug } = await params;
-  const post = postsSource.getPage(slug);
+  const post = await getPublishedPost(slug);
 
   if (!post) {
     notFound();
   }
 
-  const { body, lastModified, toc } = post.data;
+  const { body, date, lastModified, toc } = post.data;
 
   return (
     <main className="container my-20">
-      <PostHeader
-        cover={post.data.cover}
-        // oxlint-disable-next-line react/purity -- Server component computes the publication fallback at render time.
-        date={lastModified ?? new Date()}
-        title={post.data.title}
-      />
+      <PostHeader cover={post.data.cover} date={date} title={post.data.title} />
       <PostContent toc={toc}>
         <MDXContent body={body} />
       </PostContent>
-      <PostFooter filePath={post.path} modifiedAt={lastModified} />
+      <PostFooter
+        filePath={post.path}
+        modifiedAt={
+          lastModified && lastModified >= new Date(date)
+            ? lastModified
+            : undefined
+        }
+      />
     </main>
   );
 }

@@ -1,18 +1,12 @@
 import * as m from "motion/react-m";
 
 import { LinkButton } from "~/components/ui/button";
-import { mapSourceData, postsSource } from "~/lib/source";
+import { getPublishedPosts } from "~/lib/source";
 
 import { PostCard } from "../blog/_components/post-card";
 
-export function BlogSection() {
-  const posts = postsSource
-    .getPages()
-    .slice(0, 2)
-    .map((post) => ({
-      ...post,
-      data: mapSourceData(post.data),
-    }));
+export async function BlogSection() {
+  const posts = await getPublishedPosts(2);
 
   return (
     <m.section

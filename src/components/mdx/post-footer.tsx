@@ -14,19 +14,14 @@ interface PostFooterProps {
 export function PostFooter({ filePath, modifiedAt }: PostFooterProps) {
   return (
     <div className="my-8 flex w-full items-center justify-between py-4 text-sm">
-      <div className="text-muted-fg">
-        Last updated:{" "}
-        {modifiedAt
-          ? formatDate(modifiedAt, {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-            })
-          : "--"}
-      </div>
+      {modifiedAt && (
+        <div className="text-muted-fg">
+          Last updated: {formatDate(modifiedAt, { dateStyle: "long" })}
+        </div>
+      )}
 
       <a
-        className="flex items-center gap-2 text-muted-fg transition hover:text-fg"
+        className="ml-auto flex items-center gap-2 text-muted-fg transition hover:text-fg"
         href={editURL(filePath)}
       >
         Edit on GitHub <Icons.ExternalLink className="size-3" />

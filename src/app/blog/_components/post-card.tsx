@@ -2,15 +2,14 @@ import Link from "next/link";
 
 import { BlurImage } from "~/components/ui/blur-image";
 import type { PostSource } from "~/lib/source";
-import { formatDate } from "~/utils/date";
+import { formatPostDate } from "~/utils/date";
 
 interface PostCardProps {
   post: PostSource;
 }
 
 export function PostCard({ post }: PostCardProps) {
-  // oxlint-disable-next-line react/purity -- Server component computes the publication fallback at render time.
-  const postDate = post.data.lastModified ?? new Date();
+  const { date } = post.data;
 
   return (
     <Link className="group block rounded-xl border px-2 py-4" href={post.url}>
@@ -24,13 +23,7 @@ export function PostCard({ post }: PostCardProps) {
         width={post.data.cover.width}
       />
       <div className="flex items-center justify-between gap-2 px-2 pt-4 text-sm text-muted-fg">
-        <time dateTime={postDate.toISOString()}>
-          {formatDate(postDate, {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          })}
-        </time>
+        <time dateTime={date}>{formatPostDate(date)}</time>
       </div>
       <div className="flex flex-col px-2 py-4">
         <h3 className="font-title text-2xl font-bold">{post.data.title}</h3>
