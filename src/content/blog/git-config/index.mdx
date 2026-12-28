@@ -1,0 +1,175 @@
+---
+title: "My Git config: 12 aliases, two identities, and parallel checkout"
+description: "How I keep work commits separate, check what I’m about to push, and let Git decide how many workers to use when checking out files."
+date: 2027-01-16
+cover: cover.svg
+---
+
+The newest line in my `~/.gitconfig` is also the one I'd be most likely to misread a year from now.
+
+```sh
+git config --global checkout.workers 0
+```
+
+On my Mac, zero can mean eight. To see when Git actually starts those eight workers, I made a little repo with 100 text files.
+
+## What happens at 100 files
+
+I committed all 100 files, deleted 99 of them, and ran `GIT_TRACE=1 git restore .` in the test repo. Then I deleted all 100 and ran it again. Here's how many times the line `run_command: git checkout--worker` showed up in each trace.
+
+```text
+Files to restore    Worker processes
+              99    0
+             100    8
+```
+
+By default, Git writes the files sequentially. Setting [`checkout.workers`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-checkoutworkers) to `0` lets it use one worker per logical CPU. I left `checkout.thresholdForParallelism` at its default of 100 eligible files. Below that threshold, Git does the work itself and skips the cost of starting those processes.
+
+Both runs used the same repo. What mattered was how many files needed restoring. That's why I can switch branches in a huge project and still get a sequential checkout if I only changed a couple of files.
+
+The same setting applies when Git writes the working tree during a clone or a hard reset. Whether it saves time depends on the machine and the storage. The trace only tells me that the workers started.
+
+## From a new branch to the first push
+
+When I wrote about [my macOS terminal setup](/blog/macos-terminal-setup), I left out a few shortcuts that live in Git itself. Here's what starting a post like this one looks like in my terminal.
+
+```sh
+git cm
+git cb docs/git-config
+git st
+```
+
+Those commands come from a few lines in `~/.gitconfig`.
+
+```ini
+[init]
+    defaultBranch = main
+
+[alias]
+    co = checkout
+    cm = checkout main
+    cb = checkout -b
+    st = status -sb
+    ci = "!f() { git commit -m \"$*\"; }; f"
+
+[push]
+    autoSetupRemote = true
+```
+
+`init.defaultBranch` gives me a branch called `main` when I run `git init`. I hardcoded that name in `git cm`, so in a repo that uses `trunk` I'd run `git co trunk` instead. `git cb` creates the branch and switches to it. `git st` keeps the branch name above the short list of changes.
+
+Once I've written the post and made the cover, I can do this.
+
+```sh
+git add src/content/blog/git-config
+git ci Write about my Git config
+git push
+```
+
+The `!` in `ci` tells Git to run a shell command. The function joins the words I pass in with `"$*"`, so the commit message is `Write about my Git config`. My shell still gets the first pass at those words. If there's punctuation like an ampersand, I quote the message.
+
+```sh
+git ci "Add the Git config post & cover"
+```
+
+With [`push.autoSetupRemote`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-pushautoSetupRemote) enabled and Git's default `simple` push mode, that first plain `git push` also sets the upstream. In this example, my local `docs/git-config` branch now tracks `origin/docs/git-config`. Two more aliases depend on that relationship.
+
+## What's waiting on either side of a push?
+
+```ini
+[alias]
+    incoming = !(git fetch --quiet && git log --pretty=format:'%C(yellow)%h %C(white)- %C(red)%an %C(white)- %C(cyan)%d%Creset %s %C(white)- %ar%Creset' ..@{u})
+    outgoing = !(git fetch --quiet && git log --pretty=format:'%C(yellow)%h %C(white)- %C(red)%an %C(white)- %C(cyan)%d%Creset %s %C(white)- %ar%Creset' @{u}..)
+```
+
+The part I like about these aliases is that I can type `git outgoing` without remembering which side of the two dots gets `@{u}`.
+
+Both fetch first. If the fetch succeeds, I get the short hash, author, branch or tag labels, subject, and relative date for each commit. The only difference is the range. `@{u}` means the current branch's upstream, and the empty side of the range means `HEAD`.
+
+- `git incoming` uses `..@{u}` to show commits the upstream has that I'm missing.
+- `git outgoing` uses `@{u}..` to show commits I have that the upstream is missing.
+
+If a teammate pushed one commit while I made two locally, `git st` will say `[ahead 2, behind 1]` after the fetch. These aliases tell me which three commits we're talking about.
+
+For a quick look at the history regardless of what's been pushed, I use two shorter commands.
+
+```ini
+[alias]
+    lg = log --pretty=format:'%Cred%h%Creset %C(bold)%cr%Creset %Cgreen<%an>%Creset %s' --max-count=30
+    sf = show --name-only
+```
+
+`git lg` gives me the last 30 commits, one per line, with a red short hash, the relative commit time in bold, the author in green, and the subject. I can copy a hash from there and run `git sf <hash>` to see which files the commit touched without scrolling through the patch. On its own, `git sf` shows the latest commit.
+
+## The three ways I undo a change
+
+```ini
+[alias]
+    unstage = reset HEAD --
+    undo = checkout --
+    rollback = reset --soft HEAD~1
+```
+
+Say I've already committed this post. I'm in the folder that contains it, I've staged a new introduction, and I've kept editing. Now I have three versions of `index.mdx` to choose from.
+
+- `git unstage index.mdx` takes the file out of staging and leaves the latest draft on disk.
+- `git undo index.mdx` brings back the introduction I staged. **This discards the unstaged edits.** I check `git diff -- index.mdx` first.
+
+Those are alternatives. If I unstage the file first, the new introduction is gone from the index. Running `git undo` then would take me all the way back to the committed version.
+
+If I already committed the draft locally and want to redo that commit, I use `git rollback`. It moves the branch back to the first parent and leaves the index and working tree alone. With a clean tree right after a commit, that puts the changes back in staging.
+
+## Which email goes on the commit?
+
+I keep personal and work projects in separate directories. Git uses that same layout to pick my email. I've substituted example addresses and folder names below.
+
+```ini
+[includeIf "gitdir:~/projects/old-work/"]
+    path = ~/projects/old-work/.gitconfig
+
+[user]
+    name = Fellipe Utaka
+    email = me@example.com
+
+[includeIf "gitdir:~/projects/work/"]
+    path = ~/.gitconfig-work
+```
+
+There's a bit of history in the order of those lines. The first rule points to a file I no longer have, so Git skips it. Even if I put it back, the personal name and email that follow would win. Git reads an [included file](https://git-scm.com/docs/git-config#_conditional_includes) right where the rule appears.
+
+My current work rule comes **after** my personal defaults. Here's what goes in `~/.gitconfig-work`.
+
+```ini
+[user]
+    name = Fellipe Utaka
+    email = me@work.example
+
+[credential "https://gitlab.com"]
+    helper =
+    helper = !/opt/homebrew/bin/glab auth git-credential
+```
+
+The trailing slash in `gitdir:~/projects/work/` makes the match recursive. It checks the location of the Git directory. That detail is handy with linked worktrees, whose Git directories live under the original repo's `.git/worktrees/` even if I put the working files somewhere else.
+
+The email goes into the commit. Authentication over HTTPS is handled separately. For GitLab at work I use `glab`. For GitHub and Gist I have these entries in my global file.
+
+```ini
+[credential "https://github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential
+```
+
+The empty `helper =` lines are intentional. Each clears the list of inherited [credential helpers](https://git-scm.com/docs/gitcredentials#_configuration_options) for that host, including the macOS Keychain helper on my machine. The next line hands the request to the CLI I'm signed into. The paths are where Homebrew installed those tools on my Mac.
+
+When I move a project or open a new worktree, these are the two commands I want before the first commit.
+
+```sh
+git config --show-origin --get user.email
+git var GIT_AUTHOR_IDENT
+```
+
+The first tells me which file supplied the email. The second shows the author Git would actually put on the commit, including any overrides from the environment. If I see my personal email in a work repo, I know to check where I cloned it.
