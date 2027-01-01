@@ -1,9 +1,12 @@
+import { useExtracted } from "next-intl";
+
 import { cn } from "~/lib/cva";
 
 export function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+  const t = useExtracted("client");
   return (
     <svg
-      aria-label="Loading..."
+      aria-label={t("Loading...")}
       className={cn("size-4 stroke-current", className)}
       role="img"
       viewBox="0 0 2400 2400"

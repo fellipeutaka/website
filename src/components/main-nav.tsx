@@ -1,18 +1,18 @@
 "use client";
 
 import * as m from "motion/react-m";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-import { navLinks } from "~/config/site";
 import { useHash } from "~/hooks/use-hash";
+import { useNavLinks } from "~/hooks/use-nav-links";
+import { Link, usePathname } from "~/i18n/navigation";
 
 function isActive(href: string, path: string) {
   return path.includes(href);
 }
 
 export function MainNav() {
+  const navLinks = useNavLinks();
   const pathname = usePathname();
   const hash = useHash();
   const currentPath = pathname + (hash ?? "");

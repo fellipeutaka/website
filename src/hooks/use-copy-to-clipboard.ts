@@ -1,3 +1,4 @@
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 import { toast } from "~/components/ui/toast";
@@ -10,6 +11,7 @@ interface CopyOptions {
 }
 
 export function useCopyToClipboard() {
+  const t = useExtracted("client");
   const [isCopied, setIsCopied] = useState(false);
 
   const copy = async ({
@@ -24,7 +26,9 @@ export function useCopyToClipboard() {
 
     if (typeof navigator.clipboard?.writeText !== "function") {
       toast.error(
-        "Unable to access clipboard. Please grant permission to enable clipboard access."
+        t(
+          "Unable to access clipboard. Please grant permission to enable clipboard access."
+        )
       );
       return;
     }
@@ -32,14 +36,14 @@ export function useCopyToClipboard() {
     try {
       await navigator.clipboard.writeText(text);
       setIsCopied(true);
-      toast.success(successMessage ?? "Copied to clipboard!");
+      toast.success(successMessage ?? t("Copied to clipboard!"));
 
       setTimeout(() => {
         setIsCopied(false);
       }, timeout ?? 2000);
     } catch {
       toast.error(
-        errorMessage ?? "Unable to copy to clipboard. Please try again."
+        errorMessage ?? t("Unable to copy to clipboard. Please try again.")
       );
     }
   };

@@ -1,6 +1,7 @@
 "use client";
 
 import { Field } from "@base-ui/react/field";
+import { useExtracted } from "next-intl";
 import {
   createContext,
   useCallback,
@@ -55,6 +56,7 @@ export function TextSearchRoot({
   children,
   ...props
 }: TextSearchRootProps) {
+  const t = useExtracted("client");
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const updateValue = useCallback(
     (next: string) => {
@@ -65,7 +67,7 @@ export function TextSearchRoot({
     },
     [value, onValueChange]
   );
-  const label = props["aria-label"] ?? "Search...";
+  const label = props["aria-label"] ?? t("Search...");
   const context = useMemo(
     () => ({
       value: value ?? uncontrolledValue,
@@ -114,10 +116,11 @@ export function TextSearchClearButton({
   onClick,
   ...props
 }: ButtonProps) {
+  const t = useExtracted("client");
   const search = useContext(SearchContext);
   return (
     <Button
-      aria-label="Clear search"
+      aria-label={t("Clear search")}
       className={(values) =>
         TextFieldStyles.ClearButton({
           className:

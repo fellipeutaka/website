@@ -1,0 +1,88 @@
+---
+name: Satoru
+description: ⛏ Gerencie seus servidores de Minecraft 🤞
+sourceCodeUrl: https://github.com/fellipeutaka/satoru
+isFeatured: true
+technologies:
+  [
+    "Rust",
+    "Tauri",
+    "Turborepo",
+    "React",
+    "Tailwind CSS",
+    "Zod",
+    "Node.js",
+    "TypeScript",
+  ]
+---
+
+Um aplicativo desktop para gerenciar seus servidores de Minecraft. Você pode criar, excluir, iniciar e parar servidores, abrir a pasta de cada um, ler os logs e alterar as configurações.
+
+## Capturas de tela
+
+![Lista de servidores](https://github.com/fellipeutaka/satoru/blob/main/.github/screenshot.png?raw=true) ![Detalhes do servidor](https://github.com/fellipeutaka/satoru/blob/main/.github/screenshot-2.png?raw=true)
+
+## Motivação
+
+Criei meu primeiro servidor de Minecraft com o Hamachi, seguindo um tutorial no YouTube. Foi bem fácil, mas dava trabalho iniciar e parar o servidor, e todo mundo precisava estar conectado ao Hamachi para jogar. Na segunda vez, usei o software oficial do Minecraft. A configuração foi um pouco mais complicada, mas consegui. Precisava usar o terminal para iniciar e parar o servidor e editar o arquivo `server.properties` para mudar as configurações. Achei que seria bom fazer tudo isso em um aplicativo desktop. Foi assim que nasceu o Satoru.
+
+## Por que Satoru?
+
+Satoru é um personagem do anime [Jujutsu Kaisen](https://en.wikipedia.org/wiki/Jujutsu_Kaisen). Escolhi esse nome porque ele é o honrado.
+
+![Nah, I'd win](https://i.pinimg.com/736x/27/5b/bb/275bbb2f7a79696fa6e42df28fefa33d.jpg)
+
+## Funcionalidades
+
+- ✅: Disponível
+- 🚫: Não iniciado
+- ⌛️: Em andamento
+- ⚠️: Suporte parcial (com algumas ressalvas)
+
+| Recurso | Status |
+| --- | --- |
+| Criar um servidor | <span aria-label="Disponível" role="img">✅</span> |
+| Excluir um servidor | <span aria-label="Disponível" role="img">✅</span> |
+| Iniciar um servidor | <span aria-label="Disponível" role="img">✅</span> |
+| Parar um servidor | <span aria-label="Disponível" role="img">✅</span> |
+| Abrir a pasta do servidor | <span aria-label="Disponível" role="img">✅</span> |
+| Servidor Vanilla | <span aria-label="Disponível" role="img">✅</span> |
+| Servidor Spigot | <span aria-label="Disponível" role="img">✅</span> |
+| Servidor CraftBukkit | <span aria-label="Disponível" role="img">✅</span> |
+| Fazer backup dos servidores | <span aria-label="Não iniciado" role="img">🚫</span> |
+| Adicionar plugins | <span aria-label="Suporte parcial" role="img">⚠️</span> |
+| Adicionar mods | <span aria-label="Suporte parcial" role="img">⚠️</span> |
+| Ler logs do servidor | <span aria-label="Disponível" role="img">✅</span> |
+| Executar comandos | <span aria-label="Em andamento" role="img">⌛️</span> |
+| Monitorar recursos do sistema | <span aria-label="Em andamento" role="img">⌛️</span> |
+| Gerenciar configurações do servidor | <span aria-label="Disponível" role="img">✅</span> |
+| Minecraft Bedrock | <span aria-label="Não iniciado" role="img">🚫</span> |
+| Lista de permissões | <span aria-label="Não iniciado" role="img">🚫</span> |
+
+## Como usar
+
+### Pré-requisitos
+
+- [Node.js](https://nodejs.org)
+- [pnpm (gerenciador de pacotes)](https://pnpm.io/installation)
+- [Rust e dependências do sistema](https://tauri.app/v1/guides/getting-started/prerequisites)
+
+### Passo a passo
+
+1. Clone o repositório
+
+```bash
+git clone https://github.com/fellipeutaka/satoru.git
+```
+
+2. Instale as dependências
+
+```bash
+npm install
+```
+
+3. Execute o projeto
+
+```bash
+npm run app dev
+```

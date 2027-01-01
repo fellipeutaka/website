@@ -1,5 +1,6 @@
+import { useExtracted, useFormatter } from "next-intl";
+
 import { siteConfig } from "~/config/site";
-import { formatDate } from "~/utils/date";
 
 import { Icons } from "../ui/icons";
 
@@ -12,11 +13,15 @@ interface PostFooterProps {
 }
 
 export function PostFooter({ filePath, modifiedAt }: PostFooterProps) {
+  const t = useExtracted();
+  const format = useFormatter();
   return (
     <div className="my-8 flex w-full items-center justify-between py-4 text-sm">
       {modifiedAt && (
         <div className="text-muted-fg">
-          Last updated: {formatDate(modifiedAt, { dateStyle: "long" })}
+          {t("Last updated: {date}", {
+            date: format.dateTime(modifiedAt, { dateStyle: "long" }),
+          })}
         </div>
       )}
 
@@ -24,7 +29,7 @@ export function PostFooter({ filePath, modifiedAt }: PostFooterProps) {
         className="ml-auto flex items-center gap-2 text-muted-fg transition hover:text-fg"
         href={editURL(filePath)}
       >
-        Edit on GitHub <Icons.ExternalLink className="size-3" />
+        {t("Edit on GitHub")} <Icons.ExternalLink className="size-3" />
       </a>
     </div>
   );

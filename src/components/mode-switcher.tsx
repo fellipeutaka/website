@@ -1,5 +1,6 @@
 "use client";
 
+import { useExtracted } from "next-intl";
 import { useTheme } from "next-themes";
 
 import { Button } from "./ui/button";
@@ -7,13 +8,14 @@ import { DropdownMenu } from "./ui/dropdown-menu";
 import { Icons } from "./ui/icons";
 
 export function ModeSwitcher() {
+  const t = useExtracted("client");
   const { setTheme } = useTheme();
 
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         render={
-          <Button aria-label="Toggle theme" size="icon" variant="ghost" />
+          <Button aria-label={t("Toggle theme")} size="icon" variant="ghost" />
         }
       >
         <Icons.Sun className="size-4 scale-100 rotate-0 transition dark:scale-0 dark:-rotate-90" />
@@ -27,7 +29,7 @@ export function ModeSwitcher() {
           }}
         >
           <Icons.Sun aria-hidden="true" className="size-4" />
-          Light
+          {t("Light")}
         </DropdownMenu.Item>
         <DropdownMenu.Item
           onClick={() => {
@@ -35,7 +37,7 @@ export function ModeSwitcher() {
           }}
         >
           <Icons.Moon aria-hidden="true" className="size-4" />
-          Dark
+          {t("Dark")}
         </DropdownMenu.Item>
         <DropdownMenu.Item
           onClick={() => {
@@ -43,7 +45,7 @@ export function ModeSwitcher() {
           }}
         >
           <Icons.Laptop aria-hidden="true" className="size-4" />
-          System
+          {t("System")}
         </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu.Root>

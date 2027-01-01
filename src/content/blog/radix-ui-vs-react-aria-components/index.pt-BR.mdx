@@ -1,0 +1,122 @@
+---
+title: Radix UI vs React Aria Components
+description: "Compare Radix Primitives e React Aria Components, os componentes disponíveis, padrões equivalentes, hooks e estágios de lançamento."
+date: 2024-11-04
+cover: cover.webp
+---
+
+## Introdução
+
+Radix Primitives e React Aria Components oferecem componentes acessíveis e sem estilos para aplicações React. As duas bibliotecas cuidam de detalhes de interação, como navegação pelo teclado e suporte a leitores de tela. Você decide a aparência.
+
+Aqui comparo o Radix Primitives com o pacote `react-aria-components`. Radix Themes e React Spectrum são bibliotecas separadas e ficam de fora. Quando o React Aria oferece apenas um hook para determinada interação, indico isso na tabela.
+
+_Última revisão em 24 de outubro de 2026. Os estágios de lançamento refletem a documentação dessa data._
+
+## Radix UI
+
+O Radix Primitives oferece componentes que você pode combinar para criar diálogos, menus, popovers e dicas de contexto. Cada componente é dividido em partes, o que permite escolher a estrutura e a aparência.
+
+As primitivas [vêm sem estilos e funcionam com diferentes soluções de estilização](https://www.radix-ui.com/primitives/docs/guides/styling). O Radix Themes é outra biblioteca, com estilos próprios. Componentes como Button pertencem a ela e ficam fora da lista de exportações do Primitives.
+
+O [catálogo do Primitives](https://www.radix-ui.com/primitives/docs/overview/introduction) também inclui componentes em prévia. A tabela abaixo indica quais estão disponíveis e em que estágio estão.
+
+## React Aria Components
+
+O React Aria Components cobre padrões de interação, coleções, campos de data e hora, controles de cor e campos de formulário. Você pode reutilizar as partes de cada componente em diferentes padrões.
+
+Os componentes [vêm sem estilos por padrão](https://react-aria.adobe.com/styling). Os exemplos estilizados da documentação mostram como personalizá-los. O pacote não inclui esses temas.
+
+O React Aria também expõe uma [API de hooks de nível mais baixo](https://react-aria.adobe.com/hooks). Esses hooks fornecem comportamentos e propriedades do DOM para aplicar aos seus elementos. Com eles, você monta a interação a partir de uma base mais simples.
+
+## Comparação
+
+A tabela compara os componentes e padrões equivalentes documentados. Os nomes entre parênteses indicam uma API com outro nome ou uma combinação de partes. As implementações podem ser diferentes.
+
+- ✅ = há um componente ou uma composição de componentes documentada. As etiquetas preview, alpha e release candidate (rc) indicam o estágio do lançamento.
+- ⚠️ = há um hook de nível mais baixo que exige trabalho adicional de implementação.
+- ❌ = a biblioteca não documenta um equivalente dedicado. Ainda é possível construir o comportamento com elementos nativos ou outros componentes.
+
+| Componente | Radix Primitives | React Aria Components |
+| --- | --- | --- |
+| Accordion | ✅ | ✅ (DisclosureGroup) |
+| Alert Dialog | ✅ | ✅ (Dialog com `role="alertdialog"`) |
+| Aspect Ratio | ✅ | ❌ |
+| Avatar | ✅ | ❌ |
+| Checkbox | ✅ | ✅ |
+| Collapsible | ✅ | ✅ (Disclosure) |
+| Context Menu | ✅ | ⚠️ (apenas o hook useContextMenu) |
+| Dialog | ✅ | ✅ (Dialog + Modal para comportamento modal) |
+| Dropdown Menu | ✅ | ✅ (Menu + MenuTrigger) |
+| Form | ✅ (preview) | ✅ |
+| Hover Card | ✅ | ✅ (PreviewTrigger + Popover) |
+| Label | ✅ | ✅ |
+| Menubar | ✅ | ❌ |
+| Navigation Menu | ✅ | ❌ |
+| One-Time Password Field | ✅ (preview) | ❌ |
+| Password Toggle Field | ✅ (preview) | ❌ |
+| Popover | ✅ | ✅ |
+| Progress | ✅ | ✅ (ProgressBar) |
+| Radio Group | ✅ | ✅ |
+| Scroll Area | ✅ | ❌ |
+| Select | ✅ | ✅ |
+| Separator | ✅ | ✅ (Separator) |
+| Slider | ✅ | ✅ |
+| Switch | ✅ | ✅ |
+| Tabs | ✅ | ✅ |
+| Toast | ✅ | ✅ (alpha) |
+| Toggle | ✅ | ✅ (ToggleButton) |
+| Toggle Group | ✅ | ✅ (ToggleButtonGroup) |
+| Toolbar | ✅ | ✅ |
+| Tooltip | ✅ | ✅ |
+| Autocomplete | ❌ | ✅ (rc) |
+| Button | ❌ | ✅ |
+| File Trigger | ❌ | ✅ |
+| Grid List | ❌ | ✅ |
+| Group | ❌ | ✅ |
+| List Box | ❌ | ✅ |
+| Table | ❌ | ✅ |
+| Tag Group | ❌ | ✅ |
+| Tree | ❌ | ✅ |
+| Navigation Tree | ❌ | ✅ (alpha) |
+| Color Area | ❌ | ✅ |
+| Color Field | ❌ | ✅ |
+| Color Picker | ❌ | ✅ |
+| Color Slider | ❌ | ✅ |
+| Color Swatch | ❌ | ✅ |
+| Color Swatch Picker | ❌ | ✅ |
+| Color Wheel | ❌ | ✅ |
+| Calendar | ❌ | ✅ |
+| Date Field | ❌ | ✅ |
+| Date Picker | ❌ | ✅ |
+| Date Range Picker | ❌ | ✅ |
+| Range Calendar | ❌ | ✅ |
+| Time Field | ❌ | ✅ |
+| Drop Zone | ❌ | ✅ (DropZone) |
+| Checkbox Group | ❌ | ✅ |
+| Number Field | ❌ | ✅ |
+| Search Field | ❌ | ✅ |
+| Text Field | ❌ | ✅ |
+| Breadcrumbs | ❌ | ✅ |
+| Disclosure | ✅ (Collapsible) | ✅ |
+| Disclosure Group | ✅ (Accordion) | ✅ |
+| Link | ❌ | ✅ |
+| ComboBox | ❌ | ✅ |
+| Meter | ❌ | ✅ |
+| Sheet | ❌ | ✅ |
+| Token Field | ❌ | ✅ (alpha) |
+| Virtualizer | ❌ | ✅ |
+
+## Diferenças importantes por trás das marcações
+
+[useContextMenu](https://react-aria.adobe.com/useContextMenu) trata eventos de menu de contexto em diferentes métodos de entrada. Você ainda precisa implementar o posicionamento, o estado de abertura e a renderização do menu ou combinar outros componentes para fazer isso.
+
+[PreviewTrigger](https://react-aria.adobe.com/PreviewTrigger) abre um popover não modal ao passar o ponteiro, receber foco ou pressionar e segurar. Ele aceita conteúdo interativo e cobre o padrão de pré-visualização de um hover card. Vale avaliar o comportamento da interação separadamente do Radix Hover Card.
+
+[Separator](https://react-aria.adobe.com/Separator) é um componente próprio. O React Aria já oferece essa opção além do hook `useSeparator`.
+
+[Dialog](https://react-aria.adobe.com/Modal) aceita os papéis `dialog` e `alertdialog`. O React Aria combina Modal e ModalOverlay para criar o comportamento modal, sem exportar um componente AlertDialog separado.
+
+Disclosure e DisclosureGroup aparecem com seus próprios nomes e também nos padrões equivalentes Collapsible e Accordion. Por isso, marquei os equivalentes do Radix da mesma forma nas duas partes da tabela. NavigationTree é um padrão de navegação hierárquica e aparece separado de Navigation Menu.
+
+Ao avaliar os requisitos de produção, confira os estágios de lançamento de [Autocomplete](https://react-aria.adobe.com/Autocomplete), [NavigationTree](https://react-aria.adobe.com/NavigationTree), [TokenField](https://react-aria.adobe.com/TokenField) e [Toast](https://react-aria.adobe.com/Toast). A marca de verificação indica disponibilidade. Algumas APIs ainda estão em desenvolvimento.
