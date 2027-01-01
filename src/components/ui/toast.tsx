@@ -1,6 +1,7 @@
 "use client";
 
 import { Toast } from "@base-ui/react/toast";
+import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
 
 const toastManager = Toast.createToastManager();
@@ -34,6 +35,7 @@ function getIconPath(type: string | undefined) {
 }
 
 function ToastList() {
+  const t = useExtracted("client");
   const { toasts } = Toast.useToastManager();
   const viewportRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -51,7 +53,7 @@ function ToastList() {
   return (
     <Toast.Portal>
       <Toast.Viewport
-        aria-label="Notifications alt+T"
+        aria-label={t("Notifications alt+T")}
         className="toast-viewport"
         ref={viewportRef}
         tabIndex={-1}

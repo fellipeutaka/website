@@ -1,0 +1,195 @@
+---
+title: "Meu terminal no macOS com Ghostty, Fish, Starship e Subaru"
+description: "Monte um terminal como o meu no macOS com Ghostty, Fish, Starship, Subaru e algumas ferramentas de linha de comando."
+date: 2026-12-06
+cover: cover.png
+---
+
+Configurar um Mac novo é divertido até eu abrir o terminal e perceber a falta que fazem o prompt, as cores, os atalhos e aquele autocompletar que parecia adivinhar o que eu ia digitar. Precisei configurar meu Mac do zero recentemente e aproveitei para anotar tudo enquanto ainda estava fresco na memória.
+
+Eu sempre usava o iTerm2, mas desta vez resolvi dar uma chance ao Ghostty. Mantive o Fish e o Starship. As cores vêm do [Subaru](https://github.com/fellipeutaka/subaru), um tema que criei inspirado na documentação da Vercel e do Next.js. Com mais algumas ferramentas para navegar pelas pastas e inspecionar arquivos, cheguei a este resultado.
+
+Os arquivos nos links abaixo são cópias da minha configuração, sem credenciais. Os comandos partem de uma instalação limpa do macOS e do shell padrão do sistema. Se você já tem arquivos de configuração que quer manter, adapte os comandos.
+
+## Do terminal padrão ao meu
+
+Antes dos comandos, veja como o terminal muda em cada etapa. Recriei as três primeiras no Terminal do macOS com um pequeno projeto de exemplo. As cores iniciais podem variar conforme a aparência do macOS e as preferências do Terminal.
+
+Comecei com o Terminal do sistema, uma sessão limpa do zsh e a saída normal de `ls`.
+
+![Terminal do macOS com uma sessão limpa do zsh e uma lista simples de arquivos](/terminal-setup/01-macos-zsh.png)
+
+Ao mudar para o Fish, já ganhamos o prompt, as sugestões e as cores de sintaxe dele. Aqui ainda não carreguei minha configuração.
+
+![O mesmo diretório de exemplo em uma sessão limpa do Fish](/terminal-setup/02-fish.png)
+
+Em seguida vem o Starship, que substitui o prompt e mostra informações do projeto. Aqui ele já usa minha configuração no Terminal do sistema. O símbolo que falta é um bom lembrete de que a fonte também importa.
+
+![Prompt do Starship no Terminal do macOS antes de configurar a Nerd Font](/terminal-setup/03-starship.png)
+
+Por fim, o Ghostty, a JetBrainsMono Nerd Font, o Subaru e o eza juntam cores, ícones e transparência. Capturei uma região da minha área de trabalho para mostrar o papel de parede através da janela, exatamente como o vejo enquanto trabalho.
+
+![Ghostty configurado com Subaru, uma Nerd Font e a lista de arquivos do eza](/terminal-setup/ghostty-eza.png)
+
+## Instale as ferramentas
+
+Instale o [Homebrew](https://brew.sh/) seguindo as instruções oficiais, inclusive a etapa que adiciona o `brew` ao PATH do shell. Depois instale os aplicativos, a fonte e as ferramentas de linha de comando.
+
+```sh
+brew install --cask ghostty font-jetbrains-mono-nerd-font
+brew install fish starship eza bat zoxide fzf ripgrep
+```
+
+O comando tem vários nomes, mas cada ferramenta tem uma função. O Ghostty é a janela, o Fish é o shell e o Starship desenha o prompt. A Nerd Font fornece os símbolos que facilitam a leitura do prompt e das listas de arquivos. Vou explicar as outras ferramentas conforme chegarmos a elas.
+
+Para usar o Fish como shell de login, adicione o executável instalado pelo Homebrew à lista de shells permitidos pelo sistema e troque de shell. O macOS pode pedir sua senha.
+
+```sh
+FISH_PATH="$(brew --prefix)/bin/fish"
+grep -Fxq "$FISH_PATH" /etc/shells || echo "$FISH_PATH" | sudo tee -a /etc/shells
+chsh -s "$FISH_PATH"
+```
+
+Depois da troca, abra uma nova janela do terminal. As sessões existentes continuam no shell anterior. Normalmente o Ghostty inicia o shell padrão automaticamente.
+
+## Use as cores do Subaru no Ghostty
+
+É aqui que o terminal fica com a minha cara. O Subaru começou como tema de editor, mas a versão escura já tem uma paleta para o terminal. Levei as 16 cores ANSI para o Ghostty, junto com as cores de fundo, texto e seleção.
+
+Baixe o [tema do Ghostty](/terminal-setup/subaru-ghostty) e salve-o na pasta de temas do aplicativo.
+
+```sh
+mkdir -p ~/.config/ghostty/themes
+curl -fL https://www.fellipeutaka.com/terminal-setup/subaru-ghostty -o "$HOME/.config/ghostty/themes/Subaru Dark"
+```
+
+No Ghostty, abra **Settings** com `Cmd + ,` e adicione estas linhas ao arquivo de configuração que aparecer.
+
+```ini
+font-family = JetBrainsMono Nerd Font
+theme = Subaru Dark
+background-opacity = 0.92
+background-blur = 20
+```
+
+![Ghostty com o tema Subaru Dark, JetBrainsMono Nerd Font e uma lista de arquivos do eza](/terminal-setup/ghostty-eza.png)
+
+Recarregue com `Cmd + Shift + ,`. A transparência pode mudar um pouco a cor de fundo dependendo do que estiver atrás da janela. A [referência de configuração](https://ghostty.org/docs/config/reference) do Ghostty explica as opções disponíveis.
+
+## Configure o Fish e o Starship
+
+[Baixe minha configuração do Starship](/terminal-setup/starship.toml). Ela usa símbolos da Nerd Font e remove a linha em branco extra entre os prompts.
+
+```sh
+mkdir -p ~/.config/fish/conf.d
+curl -fL https://www.fellipeutaka.com/terminal-setup/starship.toml -o "$HOME/.config/starship.toml"
+```
+
+Crie o arquivo `~/.config/fish/conf.d/terminal-prompt.fish` com o conteúdo abaixo. Se o Fish já estiver configurado, incorpore só as linhas necessárias para evitar inicializar o Starship duas vezes ou criar conflitos entre aliases.
+
+```fish
+if status is-interactive
+    if type -q starship
+        starship init fish | source
+    end
+
+    alias l='ls -la'
+    if type -q eza
+        alias ls='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions'
+    end
+end
+```
+
+Quando vi as marcas cinza `--` ao lado dos arquivos pela primeira vez, achei que os ícones tinham quebrado. Era só a coluna de status do Git que a opção `--git` adiciona. O comando `l` também mostra arquivos ocultos. O alias de `ls` força cores e ícones mesmo quando a saída é redirecionada. Use `command eza` ou `command ls` quando precisar da saída original.
+
+## Use o Subaru no destaque de sintaxe
+
+Depois que a janela ficou com as cores do editor, quis que as prévias dos arquivos também combinassem. O Ghostty controla a paleta do terminal, mas o `bat` usa um tema de sintaxe próprio. Converti as cores dos tokens do TextMate do Subaru Dark para um formato que o bat entende. Instale [minha cópia do tema para o bat](/terminal-setup/Subaru-Dark.tmTheme) e reconstrua o cache.
+
+```sh
+mkdir -p ~/.config/bat/themes
+curl -fL https://www.fellipeutaka.com/terminal-setup/Subaru-Dark.tmTheme -o "$HOME/.config/bat/themes/Subaru-Dark.tmTheme"
+bat cache --build
+printf '%s\n' '--theme=Subaru-Dark' > ~/.config/bat/config
+```
+
+![Arquivo TypeScript exibido pelo bat com o tema de sintaxe Subaru Dark](/terminal-setup/bat-subaru.png)
+
+O último comando cria o arquivo de configuração do bat. Se ele já existir, adicione apenas aquela linha. Agora `bat --list-themes` deve incluir `Subaru-Dark`. Como cada programa pode escolher suas cores, o terminal e o editor ainda podem destacar alguns tokens de maneiras diferentes.
+
+## Navegação, prévias de arquivos e histórico
+
+É aqui que começo a economizar tempo ao longo do dia. Uso zoxide para voltar a diretórios, fzf para buscar arquivos e bat para inspecioná-los sem abrir o editor. Coloque a integração com o Fish em `~/.config/fish/conf.d/terminal-tools.fish`.
+
+```fish
+if status is-interactive
+    if type -q bat
+        alias cat='bat --theme=Subaru-Dark'
+    end
+
+    if type -q zoxide
+        zoxide init fish | source
+        alias cdi=zi
+    end
+
+    if type -q fzf
+        if type -q rg
+            set -gx FZF_CTRL_T_COMMAND 'rg --files --hidden --glob "!.git" --glob "!node_modules"'
+        end
+        set -gx FZF_CTRL_T_OPTS '--style=full --preview "bat --theme=Subaru-Dark --color=always --style=numbers --line-range=:500 {}"'
+        fzf --fish | source
+    end
+end
+```
+
+Abra uma nova sessão do Fish para carregar o arquivo. Uso as ferramentas assim.
+
+- `cat file.ts` exibe o arquivo com o destaque de sintaxe do bat. Use `command cat` para chamar o `cat` original do sistema.
+- `z project` vai para um diretório que o zoxide aprendeu com visitas anteriores. `zi` ou `cdi` abre um seletor interativo. O `cd` continua sendo o comando do Fish.
+- `Ctrl + T` busca arquivos e mostra prévias com o bat. A busca inclui arquivos ocultos, mas exclui `.git` e `node_modules`. O ripgrep continua respeitando os arquivos de exclusão.
+- `Ctrl + R` pesquisa o histórico de comandos com o fzf.
+- `rg 'pattern'` pesquisa o conteúdo dos arquivos. Uso o ripgrep para evitar instalar uma segunda ferramenta para a mesma tarefa.
+
+![Seletor de arquivos do fzf filtrando app.ts e mostrando uma prévia com o bat](/terminal-setup/fzf-preview.png)
+
+Os ícones do `ls` são glifos da Nerd Font. No Zed, uso o tema de ícones Symbols, baseado em imagens. Os aplicativos também podem exibir cores e ícones próprios, independentemente do tema do terminal.
+
+## Oculte a mensagem de login
+
+Se um terminal novo mostrar `Last login` na primeira linha, crie um arquivo vazio.
+
+```sh
+touch ~/.hushlogin
+```
+
+Isso vale para novas sessões de login e também oculta outros avisos, como notificações de e-mail local. Remova o arquivo para restaurá-los. A mensagem vem do login do macOS, antes de o Starship ou o Fish entrarem em cena.
+
+## Recupere o autocompletar do Kiro
+
+Gosto de ver um menu de sugestões enquanto digito, então mantive o autocompletar antigo do Kiro CLI. Uso a versão **2.37.0**, instalada a partir do mesmo download versionado da AWS que funcionou no meu Mac. Guardei o cask do Homebrew que usei para não precisar recriá-lo da próxima vez.
+
+> Esta versão é antiga. Ela pode parar de funcionar em uma versão futura do macOS, e tanto o download quanto as integrações podem desaparecer. Desativar as atualizações mantém essa versão instalada, mas também deixa de fora correções de segurança e compatibilidade. Quando trocar de Mac, reavalie se ainda vale a pena usá-la.
+
+Crie um tap local do Homebrew, baixe o [cask](/terminal-setup/kiro-cli-legacy.rb) e instale-o.
+
+```sh
+brew tap-new local/kiro-legacy
+mkdir -p "$(brew --repo local/kiro-legacy)/Casks"
+curl -fL https://www.fellipeutaka.com/terminal-setup/kiro-cli-legacy.rb -o "$(brew --repo local/kiro-legacy)/Casks/kiro-cli-legacy.rb"
+brew install --cask local/kiro-legacy/kiro-cli-legacy
+```
+
+O cask fixa a versão 2.37.0 e a soma de verificação SHA-256. O Homebrew verifica o download. Abra o **Kiro CLI** em Aplicativos e siga a configuração inicial. Quando solicitado, permita o acesso à Acessibilidade no macOS e instale o método de entrada e a integração com o Fish. Também dá para executar as integrações diretamente.
+
+```sh
+kiro-cli integrations install dotfiles
+kiro-cli integrations install input-method
+kiro-cli settings app.disableAutoupdates true
+kiro-cli integrations status all
+```
+
+Reinicie o Ghostty e comece a digitar um comando. O menu do Kiro deve aparecer. No terminal integrado do Zed, a configuração que restaurei inclui `Q_NEW_SESSION=1` no ambiente do terminal. A disponibilidade e o comportamento dependem das versões do editor e do Kiro.
+
+Mantive o `cd` do Fish e uso `z` para o zoxide. No meu Mac, substituir `cd` pelo zoxide parecia interferir nas sugestões do Kiro. Separar os dois me ajudou a testar essa interação.
+
+É esse o terminal que quero encontrar da próxima vez que configurar um Mac do zero. Ele abre rápido, tem a minha cara e me deixa trabalhar. Mantenho as credenciais fora desses arquivos. As chaves privadas e os segredos dos projetos ficam por conta de cada um.

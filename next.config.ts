@@ -1,12 +1,28 @@
 import "~/config/env";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withIntl = createNextIntlPlugin({
+  experimental: {
+    extract: true,
+    messages: {
+      path: "./messages",
+      format: "json",
+      locales: "infer",
+      sourceLocale: "en",
+    },
+    srcPath: "./src",
+  },
+});
 
 const withMDX = createMDX();
 
 const config: NextConfig = {
   agentRules: false,
   reactStrictMode: true,
+  // Keep the original host for internal locale rewrites when binding to a loopback IP.
+  skipProxyUrlNormalize: true,
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -28,4 +44,4 @@ const config: NextConfig = {
   ],
 };
 
-export default withMDX(config);
+export default withIntl(withMDX(config));

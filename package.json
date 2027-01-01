@@ -28,6 +28,7 @@
     "fumadocs-core": "^16.19.11",
     "motion": "^15.0.1",
     "next": "^16.5.0",
+    "next-intl": "4.17.5",
     "next-themes": "^0.4.6",
     "nuqs": "^2.10.3",
     "react": "^19.3.1",

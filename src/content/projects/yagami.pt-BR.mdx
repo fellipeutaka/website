@@ -1,0 +1,92 @@
+---
+name: Yagami
+description: 🖥️ API para gerenciar tarefas escolares.
+sourceCodeUrl: https://github.com/fellipeutaka/yagami
+previewUrl: https://yagami.apidocumentation.com/reference
+isFeatured: true
+technologies:
+  [
+    "Fastify",
+    "Prisma",
+    "JWT",
+    "Zod",
+    "Vitest",
+    "Swagger",
+    "Node.js",
+    "TypeScript",
+    "Docker",
+    "PostgreSQL",
+  ]
+---
+
+Uma API REST para gerenciar tarefas escolares. Criei o projeto para organizar minhas tarefas e praticar os princípios SOLID no desenvolvimento de uma API.
+
+[![Abrir no Insomnia](https://insomnia.rest/images/run.svg)](https://insomnia.rest/run/?label=Yagami&uri=https%3A%2F%2Fraw.githubusercontent.com%2Ffellipeutaka%2Fyagami%2Fmain%2F.github%2Fassets%2Finsomnia.json)
+
+## Por que Yagami?
+
+Sou fã de Death Note, cujo protagonista é Light Yagami. Como ele é um estudante muito inteligente e organizado, achei que o nome combinava com um projeto para gerenciar tarefas escolares.
+
+![Light Yagami](https://i.pinimg.com/1200x/7b/a6/26/7ba62667d232f4f1ee27791717449cf9.jpg)
+
+## Requisitos funcionais
+
+- [x] Cadastrar uma conta.
+- [x] Fazer login.
+- [x] Consultar o perfil do usuário autenticado.
+- [x] Listar todas as tarefas.
+- [x] Adicionar uma tarefa.
+- [x] Editar uma tarefa.
+- [x] Excluir uma tarefa.
+- [x] Marcar uma tarefa como concluída.
+
+## Regras de negócio
+
+- [x] Impedir o cadastro com um e-mail já utilizado.
+
+## Requisitos não funcionais
+
+- [x] Criptografar a senha do usuário.
+- [x] Armazenar os dados da aplicação em um banco PostgreSQL.
+- [x] Usar paginação por cursor em todas as listas de dados.
+- [x] Identificar o usuário por um [JWT (JSON Web Token)](https://jwt.io/introduction).
+
+## Como executar
+
+1. Clone o repositório
+
+```bash
+git clone https://github.com/fellipeutaka/yagami
+```
+
+2. Entre na pasta do projeto
+
+```bash
+cd yagami
+```
+
+3. Instale as dependências
+
+```bash
+npm install
+```
+
+4. Crie um arquivo `.env` com base no `.env.example`
+
+5. Inicie o banco de dados PostgreSQL com Docker
+
+```bash
+npm run db:start
+```
+
+6. Execute as migrações
+
+```bash
+npm run db:migrate:dev
+```
+
+7. Execute o projeto
+
+```bash
+npm run start:dev
+```

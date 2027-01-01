@@ -1,5 +1,6 @@
 "use client";
 
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 import { useCopyToClipboard } from "~/hooks/use-copy-to-clipboard";
@@ -16,11 +17,12 @@ export interface CopyButtonProps extends ButtonProps {
 }
 
 export function CopyButton({ text, className, ...props }: CopyButtonProps) {
+  const t = useExtracted("client");
   const [copy, isCopied] = useCopyToClipboard();
 
   return (
     <Button
-      aria-label="Copy code to clipboard"
+      aria-label={t("Copy code to clipboard")}
       className={cx(
         "size-8 bg-secondary opacity-0 group-hover:opacity-100 hover:bg-bg focus-visible:opacity-100",
         className
@@ -53,6 +55,7 @@ export function CopyNpmButton({
   className,
   ...props
 }: CopyNpmButtonProps) {
+  const t = useExtracted("client");
   const [copy, isCopied] = useCopyToClipboard();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -61,7 +64,7 @@ export function CopyNpmButton({
       <DropdownMenu.Trigger
         render={
           <Button
-            aria-label="Copy code to clipboard"
+            aria-label={t("Copy code to clipboard")}
             className={cx(
               "size-8 bg-secondary group-hover:opacity-100 hover:bg-bg focus-visible:opacity-100 [@media(pointer:fine)]:opacity-0",
               isOpen && "bg-bg opacity-100!",

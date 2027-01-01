@@ -1,0 +1,46 @@
+---
+name: ESLint Config
+description: ⚙️ Minha configuração reutilizável do ESLint para Node.js, React, Expo, Next.js e Tailwind CSS
+sourceCodeUrl: https://github.com/fellipeutaka/eslint-config
+isFeatured: true
+technologies: ["Turborepo"]
+---
+
+Minha configuração reutilizável do ESLint para Node.js, React, Expo, Next.js e Tailwind CSS.
+
+## Motivação
+
+Cansei de configurar o ESLint a cada projeto e decidi criar uma configuração que pudesse reutilizar em todos eles.
+
+## Funcionalidades
+
+- Configuração base para Standard
+- Configuração base para React
+- Configuração base para Expo
+- Configuração base para Next.js
+- Configuração base para Node
+- Plugin de React
+- Plugin de React Hooks
+- Plugin de JSX a11y
+- Prettier
+
+## Como usar
+
+1. Instale as dependências
+
+```bash
+npm install eslint @fellipeutaka/eslint-config -D
+```
+
+2. Crie um arquivo `.eslintrc.json` que estenda a configuração que você quer usar.
+
+```json
+{
+  "extends": "@fellipeutaka/eslint-config/next"
+  // "extends": "@fellipeutaka/eslint-config/react"
+  // "extends": "@fellipeutaka/eslint-config/expo"
+  // "extends": "@fellipeutaka/eslint-config/node"
+}
+```
+
+> Se preferir, use um arquivo `.eslintrc.js` no lugar do JSON.

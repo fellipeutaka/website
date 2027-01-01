@@ -4,7 +4,6 @@ import type { IconComponent } from "~/components/ui/icons";
 export const siteConfig = {
   name: "Fellipe Utaka",
   url: "https://www.fellipeutaka.com",
-  description: "Fellipe Utaka's personal website",
   keywords:
     "Fellipe Utaka, Fellipe, Utaka, Software Engineer, Software Developer, Developer, Engineer, Frontend Engineer, Frontend Developer, Frontend, Front-end, Front end, Front, Frontend Development, Frontend Engineering, Frontend Developer",
   links: {
@@ -19,19 +18,6 @@ export const siteConfig = {
   email: "fellipeutaka@gmail.com",
   repositoryName: "website",
 };
-
-export const navLinks = [
-  { href: "/projects", label: "Projects" },
-  { href: "/skills", label: "Skills" },
-  { href: "/blog", label: "Blog" },
-  { href: "/#experience", label: "Experience" },
-  { href: "/about", label: "About" },
-  // { href: "/contributions", label: "Contributions" },
-  // { href: "/contact", label: "Contact" },
-] satisfies {
-  href: string;
-  label: string;
-}[];
 
 export const socialLinks: {
   label: string;

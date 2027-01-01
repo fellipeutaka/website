@@ -1,22 +1,20 @@
 import { DateFormatter } from "@internationalized/date";
+import { useExtracted, useFormatter } from "next-intl";
+import type { Locale } from "next-intl";
 
-export function formatDate(
-  date: string | Date,
-  options?: Intl.DateTimeFormatOptions
-) {
-  return new DateFormatter("en-US", options).format(new Date(date));
-}
-
-export function formatPostDate(date: string) {
+export function formatPostDate(date: string, locale: Locale) {
   // ISO calendar dates parse at midnight UTC, regardless of the reader's zone.
-  return formatDate(date, { dateStyle: "long", timeZone: "UTC" });
+  return new DateFormatter(locale, {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(new Date(date));
 }
 
-export function formatRange(start: Date, end: Date | null) {
-  const options: Intl.DateTimeFormatOptions = {
-    year: "numeric",
-    month: "long",
-  };
-
-  return `${formatDate(start, options)} - ${end ? formatDate(end, options) : "Present"}`;
+export function useFormatRange() {
+  const t = useExtracted();
+  const format = useFormatter();
+  const month = (date: Date) =>
+    format.dateTime(date, { year: "numeric", month: "long", timeZone: "UTC" });
+  return (start: Date, end: Date | null) =>
+    `${month(start)} - ${end ? month(end) : t("Present")}`;
 }

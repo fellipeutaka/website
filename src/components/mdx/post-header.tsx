@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useExtracted } from "next-intl";
 import Link from "next/link";
 
 import { siteConfig } from "~/config/site";
@@ -16,13 +17,15 @@ interface PostHeaderProps {
 }
 
 export function PostHeader({ title, date, cover }: PostHeaderProps) {
+  const locale = useLocale();
+  const t = useExtracted("client");
   return (
     <div className="flex flex-col items-center gap-y-16 py-16">
       <div className="space-y-16 sm:px-8">
         <h1 className="heading-1 text-balance">{title}</h1>
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div className="space-y-1 md:mx-auto">
-            <p className="text-muted-fg">Written by</p>
+            <p className="text-muted-fg">{t("Written by")}</p>
             <Link
               className="flex items-center gap-2"
               href={siteConfig.links.github}
@@ -38,8 +41,8 @@ export function PostHeader({ title, date, cover }: PostHeaderProps) {
             </Link>
           </div>
           <div className="space-y-1 md:mx-auto">
-            <p className="text-muted-fg">Published on</p>
-            <time dateTime={date}>{formatPostDate(date)}</time>
+            <p className="text-muted-fg">{t("Published on")}</p>
+            <time dateTime={date}>{formatPostDate(date, locale)}</time>
           </div>
         </div>
       </div>

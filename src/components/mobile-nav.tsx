@@ -1,16 +1,19 @@
 "use client";
 
 import { Drawer } from "@base-ui/react/drawer";
-import Link from "next/link";
+import { useExtracted } from "next-intl";
 import { useState } from "react";
 
-import { navLinks } from "~/config/site";
+import { useNavLinks } from "~/hooks/use-nav-links";
+import { Link } from "~/i18n/navigation";
 import { cx } from "~/lib/cva";
 
 import { Button } from "./ui/button";
 import { DialogStyles } from "./ui/dialog";
 
 export function MobileNav() {
+  const t = useExtracted("client");
+  const navLinks = useNavLinks();
   const [open, setOpen] = useState(false);
 
   return (
@@ -18,7 +21,7 @@ export function MobileNav() {
       <Drawer.Trigger
         render={
           <Button
-            aria-label="Toggle Menu"
+            aria-label={t("Toggle Menu")}
             className="relative ml-auto size-8 rounded-full md:hidden"
             size="icon"
             variant="outline"
@@ -50,7 +53,7 @@ export function MobileNav() {
               transform: "translateX(var(--drawer-swipe-movement-x, 0px))",
             }}
           >
-            <Drawer.Title className="sr-only">Menu</Drawer.Title>
+            <Drawer.Title className="sr-only">{t("Menu")}</Drawer.Title>
             <div className="my-6 flex flex-col gap-3">
               {navLinks.map((item) => (
                 <MobileLink

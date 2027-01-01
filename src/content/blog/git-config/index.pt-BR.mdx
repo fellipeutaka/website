@@ -1,0 +1,175 @@
+---
+title: "Meu Git com 12 aliases, duas identidades e checkout paralelo"
+description: "Como separo os commits de trabalho, confiro o que vou enviar e deixo o Git decidir quantos processos usar ao restaurar arquivos."
+date: 2027-01-16
+cover: cover.svg
+---
+
+A linha mais recente do meu `~/.gitconfig` também é a que eu provavelmente interpretaria errado daqui a um ano.
+
+```sh
+git config --global checkout.workers 0
+```
+
+No meu Mac, zero pode significar oito. Para ver quando o Git realmente inicia esses oito processos, criei um repositório com 100 arquivos de texto.
+
+## O que acontece com 100 arquivos
+
+Fiz um commit com os 100 arquivos, apaguei 99 deles e rodei `GIT_TRACE=1 git restore .` no repositório de teste. Depois apaguei os 100 e repeti o comando. Contei quantas vezes a linha `run_command: git checkout--worker` apareceu em cada execução.
+
+```text
+Files to restore    Worker processes
+              99    0
+             100    8
+```
+
+Por padrão, o Git grava os arquivos em sequência. Definir [`checkout.workers`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-checkoutworkers) como `0` permite usar um processo por CPU lógica. Mantive `checkout.thresholdForParallelism` no padrão de 100 arquivos elegíveis. Abaixo desse limite, o próprio Git faz o trabalho e economiza o custo de iniciar os processos.
+
+Usei o mesmo repositório nos dois testes. O que fez diferença foi a quantidade de arquivos que precisavam ser restaurados. Por isso, mesmo em um projeto enorme, o checkout pode ser sequencial se eu mudar de branch com poucos arquivos diferentes.
+
+A configuração também vale quando o Git grava a árvore de trabalho durante um clone ou um hard reset. O ganho de tempo depende da máquina e do armazenamento. O log só confirma que os processos foram iniciados.
+
+## Da nova branch ao primeiro push
+
+Quando escrevi sobre [meu terminal no macOS](/pt-BR/blog/macos-terminal-setup), deixei de fora alguns atalhos que ficam no próprio Git. Começo um artigo como este assim no terminal.
+
+```sh
+git cm
+git cb docs/git-config
+git st
+```
+
+Esses comandos vêm de algumas linhas do `~/.gitconfig`.
+
+```ini
+[init]
+    defaultBranch = main
+
+[alias]
+    co = checkout
+    cm = checkout main
+    cb = checkout -b
+    st = status -sb
+    ci = "!f() { git commit -m \"$*\"; }; f"
+
+[push]
+    autoSetupRemote = true
+```
+
+Com `init.defaultBranch`, o `git init` cria uma branch chamada `main`. Deixei esse nome fixo no `git cm`, então em um repositório que usa `trunk` eu rodaria `git co trunk`. O `git cb` cria a branch e muda para ela. O `git st` mantém o nome da branch acima da lista resumida de alterações.
+
+Depois de escrever o artigo e criar a capa, faço o seguinte.
+
+```sh
+git add src/content/blog/git-config
+git ci Write about my Git config
+git push
+```
+
+O `!` em `ci` instrui o Git a executar um comando de shell. A função junta as palavras que passo com `"$*"`, então a mensagem do commit fica `Write about my Git config`. Meu shell ainda interpreta as palavras primeiro. Se houver pontuação especial, como um e comercial, coloco a mensagem entre aspas.
+
+```sh
+git ci "Add the Git config post & cover"
+```
+
+Com [`push.autoSetupRemote`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-pushautoSetupRemote) ativado e o modo de push padrão do Git, `simple`, o primeiro `git push` sem argumentos também configura o upstream. Neste exemplo, minha branch local `docs/git-config` passa a acompanhar `origin/docs/git-config`. Outros dois aliases dependem dessa relação.
+
+## O que falta enviar e receber?
+
+```ini
+[alias]
+    incoming = !(git fetch --quiet && git log --pretty=format:'%C(yellow)%h %C(white)- %C(red)%an %C(white)- %C(cyan)%d%Creset %s %C(white)- %ar%Creset' ..@{u})
+    outgoing = !(git fetch --quiet && git log --pretty=format:'%C(yellow)%h %C(white)- %C(red)%an %C(white)- %C(cyan)%d%Creset %s %C(white)- %ar%Creset' @{u}..)
+```
+
+O que mais gosto nesses aliases é poder digitar `git outgoing` sem lembrar de qual lado dos dois pontos vai o `@{u}`.
+
+Ambos começam com um fetch. Se der certo, vejo o hash curto, o autor, as branches ou tags, o assunto e a data relativa de cada commit. Só muda o intervalo. `@{u}` representa o upstream da branch atual e o lado vazio representa `HEAD`.
+
+- `git incoming` usa `..@{u}` para mostrar os commits do upstream que ainda não tenho.
+- `git outgoing` usa `@{u}..` para mostrar meus commits que ainda não chegaram ao upstream.
+
+Se alguém da equipe enviar um commit enquanto faço dois localmente, o `git st` mostrará `[ahead 2, behind 1]` após o fetch. Esses aliases mostram quais são os três commits.
+
+Para dar uma olhada rápida no histórico, independentemente do que já foi enviado, uso dois comandos mais curtos.
+
+```ini
+[alias]
+    lg = log --pretty=format:'%Cred%h%Creset %C(bold)%cr%Creset %Cgreen<%an>%Creset %s' --max-count=30
+    sf = show --name-only
+```
+
+O `git lg` mostra os últimos 30 commits, um por linha, com o hash curto em vermelho, o tempo relativo em negrito, o autor em verde e o assunto. Posso copiar um hash e rodar `git sf <hash>` para ver os arquivos alterados sem percorrer o diff inteiro. Sozinho, o `git sf` mostra o commit mais recente.
+
+## As três formas que uso para desfazer uma alteração
+
+```ini
+[alias]
+    unstage = reset HEAD --
+    undo = checkout --
+    rollback = reset --soft HEAD~1
+```
+
+Imagine que eu já tenha feito um commit deste artigo. Estou na pasta dele, adicionei uma introdução nova à área de preparação e continuei editando. Agora tenho três versões de `index.mdx` para escolher.
+
+- `git unstage index.mdx` tira o arquivo da área de preparação e mantém o rascunho mais recente no disco.
+- `git undo index.mdx` recupera a introdução que preparei. **Isso descarta as edições que ainda não adicionei à área de preparação.** Antes, confiro `git diff -- index.mdx`.
+
+São alternativas. Se eu tirar o arquivo da área de preparação primeiro, a introdução nova sai do índice. Rodar `git undo` em seguida me levaria de volta à versão do commit.
+
+Se já fiz o commit local do rascunho e quero refazê-lo, uso `git rollback`. Ele move a branch para o primeiro pai sem mexer no índice nem na árvore de trabalho. Se a árvore estava limpa depois do commit, as alterações voltam à área de preparação.
+
+## Qual e-mail vai no commit?
+
+Mantenho projetos pessoais e de trabalho em diretórios separados. O Git usa essa mesma organização para escolher meu e-mail. Nos exemplos abaixo, substituí os endereços e os nomes das pastas.
+
+```ini
+[includeIf "gitdir:~/projects/old-work/"]
+    path = ~/projects/old-work/.gitconfig
+
+[user]
+    name = Fellipe Utaka
+    email = me@example.com
+
+[includeIf "gitdir:~/projects/work/"]
+    path = ~/.gitconfig-work
+```
+
+A ordem dessas linhas conta um pouco da história da configuração. A primeira regra aponta para um arquivo que já não tenho e o Git o ignora. Mesmo se eu o restaurasse, o nome e o e-mail pessoais que vêm depois teriam prioridade. O Git lê um [arquivo incluído](https://git-scm.com/docs/git-config#_conditional_includes) no ponto em que a regra aparece.
+
+Minha regra atual de trabalho vem **depois** dos padrões pessoais. Este é o conteúdo do `~/.gitconfig-work`.
+
+```ini
+[user]
+    name = Fellipe Utaka
+    email = me@work.example
+
+[credential "https://gitlab.com"]
+    helper =
+    helper = !/opt/homebrew/bin/glab auth git-credential
+```
+
+A barra final em `gitdir:~/projects/work/` torna a correspondência recursiva. O Git verifica a localização do próprio diretório Git. Isso é útil com worktrees vinculadas, cujos diretórios Git ficam em `.git/worktrees/` no repositório original mesmo quando coloco os arquivos de trabalho em outra pasta.
+
+O e-mail vai no commit. A autenticação via HTTPS é tratada separadamente. No GitLab do trabalho, uso o `glab`. Para GitHub e Gist, tenho estas entradas no arquivo global.
+
+```ini
+[credential "https://github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential
+
+[credential "https://gist.github.com"]
+    helper =
+    helper = !/opt/homebrew/bin/gh auth git-credential
+```
+
+As linhas vazias `helper =` são intencionais. Cada uma limpa a lista de [auxiliares de credenciais](https://git-scm.com/docs/gitcredentials#_configuration_options) herdados para aquele host, incluindo o das Chaves do macOS na minha máquina. A linha seguinte encaminha a solicitação para a CLI em que estou autenticado. Os caminhos indicam onde o Homebrew instalou essas ferramentas no meu Mac.
+
+Quando movo um projeto ou abro uma worktree nova, executo estes dois comandos antes do primeiro commit.
+
+```sh
+git config --show-origin --get user.email
+git var GIT_AUTHOR_IDENT
+```
+
+O primeiro mostra qual arquivo forneceu o e-mail. O segundo informa o autor que o Git realmente colocaria no commit, considerando também as variáveis de ambiente. Se meu e-mail pessoal aparecer em um repositório de trabalho, já sei que preciso conferir onde fiz o clone.

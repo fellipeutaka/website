@@ -1,3 +1,5 @@
+import { useExtracted } from "next-intl";
+
 import { cn } from "~/lib/cva";
 
 import { Icons } from "../ui/icons";
@@ -8,6 +10,7 @@ type HeadingProps<T extends Types> = Omit<React.ComponentProps<T>, "as"> & {
 };
 
 export const Heading = <T extends Types = "h1">(props: HeadingProps<T>) => {
+  const t = useExtracted();
   const { as, className, children, id, ...rest } = props;
   const Component = as ?? "h1";
 
@@ -16,7 +19,7 @@ export const Heading = <T extends Types = "h1">(props: HeadingProps<T>) => {
       <a className="group" href={`#${id}`}>
         {children}
         <Icons.Link
-          aria-label="Link to section"
+          aria-label={t("Link to section")}
           className="ml-2 inline size-4 text-muted-fg opacity-0 transition-opacity group-hover:opacity-100"
         />
       </a>
